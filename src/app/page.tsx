@@ -292,10 +292,24 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-border pt-5">
-                    <span className="text-xs text-muted">
-                      {product.officialLinkLabel}
-                    </span>
+                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-5">
+                    {product.officialLinkHref ? (
+                      <a
+                        href={product.officialLinkHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4263EB] hover:underline dark:text-[#00D4FF]"
+                      >
+                        {product.officialLinkHref.includes("play.google.com")
+                          ? "Get on Google Play"
+                          : "Open Product"}
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <span className="text-xs text-muted">
+                        {product.officialLinkLabel}
+                      </span>
+                    )}
                     <Link
                       href={`/products#${product.id}`}
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-[#4263EB] dark:hover:text-[#00D4FF]"

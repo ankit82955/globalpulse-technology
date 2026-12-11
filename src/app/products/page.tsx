@@ -81,7 +81,9 @@ export default function ProductsPage() {
                       rel="noopener noreferrer"
                       className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#4263EB] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#3653d3]"
                     >
-                      Access Official Product
+                      {product.officialLinkHref.includes("play.google.com")
+                        ? "Get on Google Play"
+                        : "Access Official Product"}
                       <ExternalLink className="h-4 w-4" />
                     </a>
                   ) : (
