@@ -3,9 +3,10 @@
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
-  BUDGET_RANGES,
+  BUDGET_BY_PROJECT_TYPE,
   contactSchema,
   PROJECT_TYPES,
+  type ProjectType,
 } from "@/lib/contact-schema";
 
 interface FieldErrors {
@@ -26,10 +27,25 @@ export function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [projectType, setProjectType] = useState<string>(PROJECT_TYPES[0]);
-  const [budgetRange, setBudgetRange] = useState<string>(BUDGET_RANGES[4]);
+  const [projectType, setProjectType] = useState<string>("");
+  const [budgetRange, setBudgetRange] = useState<string>("");
   const [description, setDescription] = useState("");
   const [website, setWebsite] = useState(""); // Honeypot
+
+  const availableBudgets =
+    projectType && projectType in BUDGET_BY_PROJECT_TYPE
+      ? BUDGET_BY_PROJECT_TYPE[projectType as ProjectType]
+      : [];
+
+  function handleProjectTypeChange(nextType: string) {
+    setProjectType(nextType);
+    setBudgetRange("");
+    setFieldErrors((prev) => ({
+      ...prev,
+      projectType: undefined,
+      budgetRange: undefined,
+    }));
+  }
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -88,6 +104,8 @@ export function ContactForm() {
       setName("");
       setEmail("");
       setCompany("");
+      setProjectType("");
+      setBudgetRange("");
       setDescription("");
     } catch {
       setErrorMsg("Network error. Please check your connection and try again.");
@@ -237,16 +255,23 @@ export function ContactForm() {
           <select
             id="projectType"
             name="projectType"
+            required
             value={projectType}
-            onChange={(e) => setProjectType(e.target.value)}
+            onChange={(e) => handleProjectTypeChange(e.target.value)}
             className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-[#4263EB] focus:outline-none focus:ring-2 focus:ring-[#4263EB]/25"
           >
+            <option value="">Select a project type</option>
             {PROJECT_TYPES.map((type) => (
               <option key={type} value={type}>
                 {type}
               </option>
             ))}
           </select>
+          {fieldErrors.projectType?.[0] && (
+            <p className="mt-1.5 text-xs text-red-500">
+              {fieldErrors.projectType[0]}
+            </p>
+          )}
         </div>
       </div>
 
@@ -261,16 +286,33 @@ export function ContactForm() {
         <select
           id="budgetRange"
           name="budgetRange"
+          required
+          disabled={availableBudgets.length === 0}
           value={budgetRange}
-          onChange={(e) => setBudgetRange(e.target.value)}
-          className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-[#4263EB] focus:outline-none focus:ring-2 focus:ring-[#4263EB]/25"
+          onChange={(e) => {
+            setBudgetRange(e.target.value);
+            setFieldErrors((prev) => ({ ...prev, budgetRange: undefined }));
+          }}
+          className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-[#4263EB] focus:outline-none focus:ring-2 focus:ring-[#4263EB]/25 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {BUDGET_RANGES.map((range) => (
-            <option key={range} value={range}>
-              {range}
-            </option>
-          ))}
+          {availableBudgets.length === 0 ? (
+            <option value="">Select your project type first.</option>
+          ) : (
+            <>
+              <option value="">Select a budget range</option>
+              {availableBudgets.map((range) => (
+                <option key={range} value={range}>
+                  {range}
+                </option>
+              ))}
+            </>
+          )}
         </select>
+        {fieldErrors.budgetRange?.[0] && (
+          <p className="mt-1.5 text-xs text-red-500">
+            {fieldErrors.budgetRange[0]}
+          </p>
+        )}
       </div>
 
       <div>
