@@ -65,6 +65,9 @@ export const metadata: Metadata = {
     icon: "/images/globalpulse-brand.jpg",
     apple: "/images/globalpulse-brand.jpg",
   },
+  verification: {
+    google: "iFxS4xD4_o0OpgF-lu0iP8eqi5_jgJuWkOFsGYiqIFI",
+  },
 };
 
 export default function RootLayout({
